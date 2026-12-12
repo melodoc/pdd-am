@@ -1,11 +1,8 @@
-import { clearSavedIncorrectAnswers } from "../../utils/local-storage-helper";
+type TProps = {
+  onClearErrors: () => void;
+};
 
-function ClearErrors() {
-  const handleResetErrors = () => {
-    clearSavedIncorrectAnswers();
-    window?.location?.reload();
-  };
-
+function ClearErrors({ onClearErrors }: Readonly<TProps>) {
   return (
     <button
       style={{
@@ -13,7 +10,7 @@ function ClearErrors() {
         color: "white",
       }}
       type="button"
-      onClick={handleResetErrors}
+      onClick={onClearErrors}
     >
       🧹 Очистить все ошибки
     </button>

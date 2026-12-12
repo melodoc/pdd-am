@@ -10,6 +10,7 @@ import { TSavedAnswers } from "../../types/answers";
 import { TOPICS_MAP } from "../../constants/topics";
 import { isNullable } from "../../utils/is-nullable";
 import {
+  clearSavedIncorrectAnswers,
   getSavedIncorrectAnswers,
   getSelectedGroup,
   getSelectedTicket,
@@ -114,6 +115,11 @@ function MainPage() {
     setIsTicketPanelOpen((prev) => !prev);
   }, []);
 
+  const handleClearErrors = useCallback(() => {
+    clearSavedIncorrectAnswers();
+    setIncorrectAnswers({});
+  }, []);
+
   const showSelectors = !selectedTopic
     && !isTrainingModeOpen
     && selectedTicket === null
@@ -158,7 +164,9 @@ function MainPage() {
             onOpenTrainingMode={handleOpenTrainingMode}
           />
         )}
-        {showSelectors && (<AdditionalFeatures />)}
+        {showSelectors && (
+          <AdditionalFeatures onClearErrors={handleClearErrors} />
+        )}
         {showTopic && (
           <TrainingMode
             onResetTopic={handleResetTopic}

@@ -113,8 +113,14 @@ function TicketExamMode({
         <h2>
           {`Билет №\u00A0${ticketNumber} · Вопрос ${currentQuestion + 1} из ${ticket.questions.length}`}
         </h2>
-        <h3 style={{ fontWeight: 500, fontSize: "1.15em" }}>
-          {`Вопрос.\u00A0${question}`}
+        <h3
+          style={{
+            fontWeight: 500,
+            fontSize: "1.15em",
+            textAlign: "left",
+          }}
+        >
+          {question.replace(/^\d+\.\s*/, "")}
         </h3>
         <QuestionImage imageUrl={imageUrl} />
         <AnswerList
@@ -125,13 +131,12 @@ function TicketExamMode({
           onAnswerClick={handleAnswerClick}
           onNextQuestionClick={handleNextQuestionClick}
         />
-        {showResult && (
-          <Result
-            selectedAnswer={selectedAnswer}
-            correctAnswer={correctAnswer}
-            answers={answers}
-          />
-        )}
+        <Result
+          selectedAnswer={selectedAnswer}
+          correctAnswer={correctAnswer}
+          answers={answers}
+          showResult={showResult}
+        />
         <div
           style={{
             display: "flex",
@@ -140,13 +145,20 @@ function TicketExamMode({
             flexDirection: "column",
           }}
         >
-          {showResult && (
-            <button type="button" onClick={handleNextQuestionClick}>
-              {currentQuestion >= ticket.questions.length - 1
-                ? "📊 Показать результат"
-                : "➡️ Следующий вопрос"}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleNextQuestionClick}
+            disabled={!showResult}
+            style={{
+              visibility: showResult ? "visible" : "hidden",
+            }}
+            aria-hidden={!showResult}
+            tabIndex={showResult ? 0 : -1}
+          >
+            {currentQuestion >= ticket.questions.length - 1
+              ? "📊 Показать результат"
+              : "➡️ Следующий вопрос"}
+          </button>
           <button type="button" onClick={onReset}>
             🎫 К списку билетов
           </button>

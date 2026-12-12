@@ -118,8 +118,14 @@ function TrainingMode({
             <h2>
               {`${progressLabel} · Вопрос ${currentQuestion + 1} из ${questions.length}`}
             </h2>
-            <h3 style={{ fontWeight: 500, fontSize: "1.15em" }}>
-              {`Вопрос.\u00A0${question}`}
+            <h3
+              style={{
+                fontWeight: 500,
+                fontSize: "1.15em",
+                textAlign: "left",
+              }}
+            >
+              {question.replace(/^\d+\.\s*/, "")}
             </h3>
           </>
         ) : (
@@ -134,13 +140,12 @@ function TrainingMode({
           onAnswerClick={handleAnswerClick}
           onNextQuestionClick={handleNextQuestionClick}
         />
-        {showResult && (
-          <Result
-            selectedAnswer={selectedAnswer}
-            correctAnswer={correctAnswer}
-            answers={answers}
-          />
-        )}
+        <Result
+          selectedAnswer={selectedAnswer}
+          correctAnswer={correctAnswer}
+          answers={answers}
+          showResult={showResult}
+        />
         <NavigationButtons
           handlePrevQuestionClick={handlePrevQuestionClick}
           handleNextQuestionClick={handleNextQuestionClick}

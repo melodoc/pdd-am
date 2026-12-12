@@ -2,11 +2,15 @@ import DataManagementPanel from "../DataManagementPanel";
 import ClearErrors from "../ClearErrors";
 import Rules from "../Rules";
 
-function AdditionalFeatures() {
+type TProps = {
+  onClearErrors: () => void;
+};
+
+function AdditionalFeatures({ onClearErrors }: Readonly<TProps>) {
   return (
     <>
       <DataManagementPanel />
-      <ClearErrors />
+      <ClearErrors onClearErrors={onClearErrors} />
       <Rules />
     </>
   );
