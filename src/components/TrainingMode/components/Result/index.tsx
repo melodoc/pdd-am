@@ -2,14 +2,14 @@ type TProps = {
   selectedAnswer: number | null;
   correctAnswer: number;
   answers: string[];
-  showResult?: boolean;
+  showResult: boolean;
 };
 
 function Result({
   selectedAnswer,
   correctAnswer,
   answers,
-  showResult = true,
+  showResult,
 }: TProps) {
   let content: string | null = null;
 

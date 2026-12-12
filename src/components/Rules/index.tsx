@@ -1,22 +1,27 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import "./styles.css";
-import { RULES, RULES_MAP } from "./constants/topics";
+import { DEFAULT_RULE_ID, RULES, RULES_MAP } from "./constants/topics";
 
 function Rules() {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedRule, setSelectedRule] = useState(RULES[0].rules);
+  const [selectedRuleId, setSelectedRuleId] = useState(DEFAULT_RULE_ID);
+
+  const selectedRule = useMemo(
+    () => RULES_MAP.get(selectedRuleId)?.rules ?? "",
+    [selectedRuleId],
+  );
 
   const toggleOpen = useCallback(() => {
     setIsOpen((prevState) => !prevState);
   }, []);
 
-  const handleSelectChange = useCallback((event: { target: { value: string; }; }) => {
-    const rule = RULES_MAP.get(parseInt(event.target.value, 10));
-    if (rule) {
-      setSelectedRule(rule.rules);
+  const handleSelectChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextId = Number(event.target.value);
+    if (RULES_MAP.has(nextId)) {
+      setSelectedRuleId(nextId);
     }
   }, []);
 
@@ -36,6 +41,8 @@ function Rules() {
       {isOpen && (
         <>
           <select
+            value={selectedRuleId}
+            onChange={handleSelectChange}
             style={{
               backgroundColor: "transparent",
               borderRadius: "8px",
@@ -44,13 +51,12 @@ function Rules() {
               fontWeight: "500",
               marginTop: "16px",
               minHeight: "42px",
-              textAlign: "center",
+              textAlign: "left",
               width: "100%",
             }}
-            onChange={handleSelectChange}
           >
             {RULES.map((rule) => (
-              <option key={rule.id} value={rule.id.replace("rule_", "")}>
+              <option key={rule.id} value={rule.id}>
                 {rule.name}
               </option>
             ))}

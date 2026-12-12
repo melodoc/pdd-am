@@ -11,11 +11,11 @@ export const SubGroupList = memo(
   ({ topics, onClick }: TProps) => (
     <ul style={{
       listStyle: "none",
-      display: "grid",
+      display: "flex",
+      flexDirection: "column",
       margin: 0,
       padding: 0,
-      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-      gridGap: "10px",
+      gap: "10px",
     }}
     >
       {topics.map((topic) => (
