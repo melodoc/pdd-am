@@ -4,9 +4,10 @@ import remarkGfm from "remark-gfm";
 import { useCallback, useMemo, useState } from "react";
 import "./styles.css";
 import { DEFAULT_RULE_ID, RULES, RULES_MAP } from "./constants/topics";
+import { getRulesPanelOpen, saveRulesPanelOpen } from "../../utils/local-storage-helper";
 
 function Rules() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(getRulesPanelOpen);
   const [selectedRuleId, setSelectedRuleId] = useState(DEFAULT_RULE_ID);
 
   const selectedRule = useMemo(
@@ -15,7 +16,11 @@ function Rules() {
   );
 
   const toggleOpen = useCallback(() => {
-    setIsOpen((prevState) => !prevState);
+    setIsOpen((prevState) => {
+      const next = !prevState;
+      saveRulesPanelOpen(next);
+      return next;
+    });
   }, []);
 
   const handleSelectChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {

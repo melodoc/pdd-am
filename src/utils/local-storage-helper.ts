@@ -57,3 +57,35 @@ export const markTicketCompleted = (ticketNumber: number) => {
     JSON.stringify([...completedTickets, ticketNumber]),
   );
 };
+
+const readBooleanFlag = (key: string, fallback: boolean): boolean => {
+  const saved = localStorage.getItem(key);
+  if (saved === null) {
+    return fallback;
+  }
+  return JSON.parse(saved);
+};
+
+export const getTopicPanelOpen = (): boolean => readBooleanFlag(
+  LOCAL_STORAGE_KEYS.topicPanelOpen,
+  Boolean(getSelectedGroup()),
+);
+
+export const saveTopicPanelOpen = (isOpen: boolean) => localStorage
+  .setItem(LOCAL_STORAGE_KEYS.topicPanelOpen, JSON.stringify(isOpen));
+
+export const getTicketPanelOpen = (): boolean => readBooleanFlag(
+  LOCAL_STORAGE_KEYS.ticketPanelOpen,
+  Boolean(getSelectedTicket()),
+);
+
+export const saveTicketPanelOpen = (isOpen: boolean) => localStorage
+  .setItem(LOCAL_STORAGE_KEYS.ticketPanelOpen, JSON.stringify(isOpen));
+
+export const getRulesPanelOpen = (): boolean => readBooleanFlag(
+  LOCAL_STORAGE_KEYS.rulesPanelOpen,
+  false,
+);
+
+export const saveRulesPanelOpen = (isOpen: boolean) => localStorage
+  .setItem(LOCAL_STORAGE_KEYS.rulesPanelOpen, JSON.stringify(isOpen));

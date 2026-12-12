@@ -12,20 +12,20 @@ import { isNullable } from "../../utils/is-nullable";
 import {
   clearSavedIncorrectAnswers,
   getSavedIncorrectAnswers,
-  getSelectedGroup,
-  getSelectedTicket,
+  getTicketPanelOpen,
+  getTopicPanelOpen,
   saveIncorrectAnswers,
+  saveTicketPanelOpen,
+  saveTopicPanelOpen,
 } from "../../utils/local-storage-helper";
 import Header from "../Header";
 import AdditionalFeatures from "../AdditionalFeatures";
 import "./styles.css";
 
 function MainPage() {
-  const initialSelectedGroup = getSelectedGroup();
-  const initialSelectedTicket = getSelectedTicket();
   const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
-  const [isTopicPanelOpen, setIsTopicPanelOpen] = useState(Boolean(initialSelectedGroup));
-  const [isTicketPanelOpen, setIsTicketPanelOpen] = useState(Boolean(initialSelectedTicket));
+  const [isTopicPanelOpen, setIsTopicPanelOpen] = useState(getTopicPanelOpen);
+  const [isTicketPanelOpen, setIsTicketPanelOpen] = useState(getTicketPanelOpen);
   const [selectedTicket, setSelectedTicket] = useState<number | null>(null);
   const [isMarathonOpen, setIsMarathonOpen] = useState(false);
   const [questions, setQuestions] = useState<TQuestions[]>([]);
@@ -49,8 +49,6 @@ function MainPage() {
     setSelectedTopic(topicId);
     setSelectedTicket(null);
     setIsMarathonOpen(false);
-    setIsTopicPanelOpen(false);
-    setIsTicketPanelOpen(false);
     const topic = TOPICS_MAP.get(topicId);
     if (topic) {
       setQuestions(topic.questions);
@@ -62,8 +60,6 @@ function MainPage() {
     setSelectedTopic(null);
     setIsMarathonOpen(false);
     setIsTrainingModeOpen(false);
-    setIsTopicPanelOpen(false);
-    setIsTicketPanelOpen(false);
   }, []);
 
   const handleOpenMarathon = useCallback(() => {
@@ -71,19 +67,15 @@ function MainPage() {
     setSelectedTopic(null);
     setSelectedTicket(null);
     setIsTrainingModeOpen(false);
-    setIsTopicPanelOpen(false);
-    setIsTicketPanelOpen(false);
   }, []);
 
   const handleResetTopic = useCallback(() => {
     setSelectedTopic(null);
     setIsTrainingModeOpen(false);
-    setIsTopicPanelOpen(true);
   }, []);
 
   const handleResetTicket = useCallback(() => {
     setSelectedTicket(null);
-    setIsTicketPanelOpen(true);
   }, []);
 
   const handleResetMarathon = useCallback(() => {
@@ -108,11 +100,19 @@ function MainPage() {
   }, []);
 
   const handleToggleTopicPanel = useCallback(() => {
-    setIsTopicPanelOpen((prev) => !prev);
+    setIsTopicPanelOpen((prev) => {
+      const next = !prev;
+      saveTopicPanelOpen(next);
+      return next;
+    });
   }, []);
 
   const handleToggleTicketPanel = useCallback(() => {
-    setIsTicketPanelOpen((prev) => !prev);
+    setIsTicketPanelOpen((prev) => {
+      const next = !prev;
+      saveTicketPanelOpen(next);
+      return next;
+    });
   }, []);
 
   const handleClearErrors = useCallback(() => {
