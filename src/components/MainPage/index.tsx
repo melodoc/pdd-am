@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import TrainingMode from "../TrainingMode";
 import TopicSelector from "../TopicSelector";
 import TroubleshootingMode from "../TroubleshootingMode";
+import TicketSelector from "../TicketSelector";
+import TicketExamMode from "../TicketExamMode";
 import { TQuestions } from "../../types/question";
 import { TSavedAnswers } from "../../types/answers";
 import { TOPICS_MAP } from "../../constants/topics";
@@ -15,6 +17,8 @@ function MainPage() {
   const initialSelectedGroup = getSelectedGroup();
   const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
   const [isTopicPanelOpen, setIsTopicPanelOpen] = useState(Boolean(initialSelectedGroup));
+  const [isTicketPanelOpen, setIsTicketPanelOpen] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState<number | null>(null);
   const [questions, setQuestions] = useState<TQuestions[]>([]);
   const [isTrainingModeOpen, setIsTrainingModeOpen] = useState(false);
   const [incorrectAnswers, setIncorrectAnswers] = useState<TSavedAnswers>(
@@ -34,17 +38,32 @@ function MainPage() {
 
   const handleSelectTopic = useCallback((topicId: number) => {
     setSelectedTopic(topicId);
+    setSelectedTicket(null);
     setIsTopicPanelOpen(false);
+    setIsTicketPanelOpen(false);
     const topic = TOPICS_MAP.get(topicId);
     if (topic) {
       setQuestions(topic.questions);
     }
   }, []);
 
+  const handleSelectTicket = useCallback((ticketNumber: number) => {
+    setSelectedTicket(ticketNumber);
+    setSelectedTopic(null);
+    setIsTrainingModeOpen(false);
+    setIsTopicPanelOpen(false);
+    setIsTicketPanelOpen(false);
+  }, []);
+
   const handleResetTopic = useCallback(() => {
     setSelectedTopic(null);
     setIsTrainingModeOpen(false);
     setIsTopicPanelOpen(true);
+  }, []);
+
+  const handleResetTicket = useCallback(() => {
+    setSelectedTicket(null);
+    setIsTicketPanelOpen(true);
   }, []);
 
   const handleOpenTrainingMode = useCallback(() => {
@@ -54,6 +73,9 @@ function MainPage() {
   const handleSaveIncorrectAnswer = useCallback((topicId: number, questionIndex: number) => {
     setIncorrectAnswers((prevIncorrectAnswers) => {
       const topicIncorrectAnswers = prevIncorrectAnswers[topicId] || [];
+      if (topicIncorrectAnswers.includes(questionIndex)) {
+        return prevIncorrectAnswers;
+      }
       return {
         ...prevIncorrectAnswers,
         [topicId]: [...topicIncorrectAnswers, questionIndex],
@@ -61,12 +83,17 @@ function MainPage() {
     });
   }, []);
 
-  const handleTogglePanel = useCallback(() => {
+  const handleToggleTopicPanel = useCallback(() => {
     setIsTopicPanelOpen((prev) => !prev);
   }, []);
 
-  const showSelectors = !selectedTopic && !isTrainingModeOpen;
-  const showTopic = selectedTopic;
+  const handleToggleTicketPanel = useCallback(() => {
+    setIsTicketPanelOpen((prev) => !prev);
+  }, []);
+
+  const showSelectors = !selectedTopic && !isTrainingModeOpen && selectedTicket === null;
+  const showTopic = selectedTopic !== null;
+  const showTicketExam = selectedTicket !== null;
 
   return (
     <>
@@ -75,13 +102,20 @@ function MainPage() {
       )}
       <div className="main-page-container">
         {showSelectors && (
-          <TopicSelector
-            isTopicPanelOpen={isTopicPanelOpen}
-            onSelectTopic={handleSelectTopic}
-            onTogglePanel={handleTogglePanel}
-          />
+          <>
+            <TopicSelector
+              isTopicPanelOpen={isTopicPanelOpen}
+              onSelectTopic={handleSelectTopic}
+              onTogglePanel={handleToggleTopicPanel}
+            />
+            <TicketSelector
+              isOpen={isTicketPanelOpen}
+              onToggle={handleToggleTicketPanel}
+              onSelectTicket={handleSelectTicket}
+            />
+          </>
         )}
-        {!showTopic && (
+        {!showTopic && !showTicketExam && (
           <TroubleshootingMode
             isTrainingModeOpen={isTrainingModeOpen}
             onResetTopic={handleResetTopic}
@@ -94,6 +128,13 @@ function MainPage() {
             onResetTopic={handleResetTopic}
             questions={questions}
             topicId={selectedTopic}
+            onSaveIncorrectAnswer={handleSaveIncorrectAnswer}
+          />
+        )}
+        {showTicketExam && (
+          <TicketExamMode
+            ticketNumber={selectedTicket}
+            onReset={handleResetTicket}
             onSaveIncorrectAnswer={handleSaveIncorrectAnswer}
           />
         )}

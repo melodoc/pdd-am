@@ -1,0 +1,76 @@
+.ticket-selector-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.ticket-category-card {
+  background-color: rgb(4, 82, 158);
+  border-radius: 12px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 100px;
+  padding: 20px 16px;
+  flex: 0 0 auto;
+}
+
+.ticket-category-label {
+  font-size: 2.4em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ticket-category-exam-button {
+  background-color: white;
+  color: rgb(4, 82, 158);
+  border-radius: 8px;
+  padding: 0.4em 0.8em;
+  font-size: 0.85em;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.ticket-category-exam-button:hover {
+  border-color: transparent;
+  opacity: 0.92;
+}
+
+.ticket-grid {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 8px;
+  flex: 1 1 240px;
+}
+
+.ticket-grid-item {
+  margin: 0;
+  padding: 0;
+}
+
+.ticket-tile {
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1a1a1a;
+  color: rgb(64, 140, 255);
+  font-weight: 600;
+  font-size: 1em;
+  border-radius: 8px;
+}
+
+.ticket-tile:hover {
+  border-color: rgb(64, 140, 255);
+}
