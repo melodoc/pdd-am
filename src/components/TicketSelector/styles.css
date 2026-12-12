@@ -57,6 +57,7 @@
 }
 
 .ticket-tile {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   min-width: 0;
@@ -71,6 +72,27 @@
   border-radius: 8px;
 }
 
+.ticket-tile-checkmark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35em;
+  line-height: 1;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .ticket-tile:hover {
   border-color: rgb(64, 140, 255);
+}
+
+.ticket-tile--selected {
+  background-color: rgb(9, 115, 9);
+  color: white;
+}
+
+.ticket-tile--selected:hover {
+  border-color: rgb(9, 115, 9);
 }

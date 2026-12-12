@@ -4,21 +4,29 @@ import TopicSelector from "../TopicSelector";
 import TroubleshootingMode from "../TroubleshootingMode";
 import TicketSelector from "../TicketSelector";
 import TicketExamMode from "../TicketExamMode";
+import MarathonMode from "../MarathonMode";
 import { TQuestions } from "../../types/question";
 import { TSavedAnswers } from "../../types/answers";
 import { TOPICS_MAP } from "../../constants/topics";
 import { isNullable } from "../../utils/is-nullable";
-import { getSavedIncorrectAnswers, getSelectedGroup, saveIncorrectAnswers } from "../../utils/local-storage-helper";
+import {
+  getSavedIncorrectAnswers,
+  getSelectedGroup,
+  getSelectedTicket,
+  saveIncorrectAnswers,
+} from "../../utils/local-storage-helper";
 import Header from "../Header";
 import AdditionalFeatures from "../AdditionalFeatures";
 import "./styles.css";
 
 function MainPage() {
   const initialSelectedGroup = getSelectedGroup();
+  const initialSelectedTicket = getSelectedTicket();
   const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
   const [isTopicPanelOpen, setIsTopicPanelOpen] = useState(Boolean(initialSelectedGroup));
-  const [isTicketPanelOpen, setIsTicketPanelOpen] = useState(false);
+  const [isTicketPanelOpen, setIsTicketPanelOpen] = useState(Boolean(initialSelectedTicket));
   const [selectedTicket, setSelectedTicket] = useState<number | null>(null);
+  const [isMarathonOpen, setIsMarathonOpen] = useState(false);
   const [questions, setQuestions] = useState<TQuestions[]>([]);
   const [isTrainingModeOpen, setIsTrainingModeOpen] = useState(false);
   const [incorrectAnswers, setIncorrectAnswers] = useState<TSavedAnswers>(
@@ -39,6 +47,7 @@ function MainPage() {
   const handleSelectTopic = useCallback((topicId: number) => {
     setSelectedTopic(topicId);
     setSelectedTicket(null);
+    setIsMarathonOpen(false);
     setIsTopicPanelOpen(false);
     setIsTicketPanelOpen(false);
     const topic = TOPICS_MAP.get(topicId);
@@ -50,6 +59,16 @@ function MainPage() {
   const handleSelectTicket = useCallback((ticketNumber: number) => {
     setSelectedTicket(ticketNumber);
     setSelectedTopic(null);
+    setIsMarathonOpen(false);
+    setIsTrainingModeOpen(false);
+    setIsTopicPanelOpen(false);
+    setIsTicketPanelOpen(false);
+  }, []);
+
+  const handleOpenMarathon = useCallback(() => {
+    setIsMarathonOpen(true);
+    setSelectedTopic(null);
+    setSelectedTicket(null);
     setIsTrainingModeOpen(false);
     setIsTopicPanelOpen(false);
     setIsTicketPanelOpen(false);
@@ -64,6 +83,10 @@ function MainPage() {
   const handleResetTicket = useCallback(() => {
     setSelectedTicket(null);
     setIsTicketPanelOpen(true);
+  }, []);
+
+  const handleResetMarathon = useCallback(() => {
+    setIsMarathonOpen(false);
   }, []);
 
   const handleOpenTrainingMode = useCallback(() => {
@@ -91,7 +114,10 @@ function MainPage() {
     setIsTicketPanelOpen((prev) => !prev);
   }, []);
 
-  const showSelectors = !selectedTopic && !isTrainingModeOpen && selectedTicket === null;
+  const showSelectors = !selectedTopic
+    && !isTrainingModeOpen
+    && selectedTicket === null
+    && !isMarathonOpen;
   const showTopic = selectedTopic !== null;
   const showTicketExam = selectedTicket !== null;
 
@@ -113,9 +139,19 @@ function MainPage() {
               onToggle={handleToggleTicketPanel}
               onSelectTicket={handleSelectTicket}
             />
+            <button
+              type="button"
+              onClick={handleOpenMarathon}
+              style={{
+                backgroundColor: "rgb(0, 128, 128)",
+                color: "white",
+              }}
+            >
+              🏃 Марафон — все вопросы
+            </button>
           </>
         )}
-        {!showTopic && !showTicketExam && (
+        {!showTopic && !showTicketExam && !isMarathonOpen && (
           <TroubleshootingMode
             isTrainingModeOpen={isTrainingModeOpen}
             onResetTopic={handleResetTopic}
@@ -135,6 +171,12 @@ function MainPage() {
           <TicketExamMode
             ticketNumber={selectedTicket}
             onReset={handleResetTicket}
+            onSaveIncorrectAnswer={handleSaveIncorrectAnswer}
+          />
+        )}
+        {isMarathonOpen && (
+          <MarathonMode
+            onReset={handleResetMarathon}
             onSaveIncorrectAnswer={handleSaveIncorrectAnswer}
           />
         )}

@@ -33,3 +33,27 @@ export const saveSelectedSubGroup = (subGroup: number) => localStorage
 export const clearSelectedSubGroup = () => {
   localStorage.removeItem(LOCAL_STORAGE_KEYS.selectedSubGroup);
 };
+
+export const getSelectedTicket = (): number | null => {
+  const selectedTicket = localStorage.getItem(LOCAL_STORAGE_KEYS.selectedTicket);
+  return selectedTicket ? JSON.parse(selectedTicket) : null;
+};
+
+export const saveSelectedTicket = (ticketNumber: number) => localStorage
+  .setItem(LOCAL_STORAGE_KEYS.selectedTicket, JSON.stringify(ticketNumber));
+
+export const getCompletedTickets = (): number[] => {
+  const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.completedTickets);
+  return saved ? JSON.parse(saved) : [];
+};
+
+export const markTicketCompleted = (ticketNumber: number) => {
+  const completedTickets = getCompletedTickets();
+  if (completedTickets.includes(ticketNumber)) {
+    return;
+  }
+  localStorage.setItem(
+    LOCAL_STORAGE_KEYS.completedTickets,
+    JSON.stringify([...completedTickets, ticketNumber]),
+  );
+};

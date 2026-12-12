@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { TICKETS } from "../../constants/tickets";
+import { markTicketCompleted } from "../../utils/local-storage-helper";
 import AnswerList from "../TrainingMode/components/AnswerList";
 import Result from "../TrainingMode/components/Result";
 import QuestionImage from "../TrainingMode/components/Image";
@@ -59,6 +60,7 @@ function TicketExamMode({
     }
 
     if (currentQuestion >= ticket.questions.length - 1) {
+      markTicketCompleted(ticketNumber);
       setIsExamFinished(true);
       return;
     }
@@ -66,7 +68,7 @@ function TicketExamMode({
     setShowResult(false);
     setSelectedAnswer(null);
     setCurrentQuestion((prev) => prev + 1);
-  }, [currentQuestion, ticket]);
+  }, [currentQuestion, ticket, ticketNumber]);
 
   if (!ticket) {
     return (

@@ -5,6 +5,7 @@ type TProps = {
     onGoToQuestionClick: (e: React.ChangeEvent<unknown>) => void;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onResetTopic: () => void;
+    inputPlaceholder?: string;
 };
 
 function Navigation({
@@ -12,6 +13,7 @@ function Navigation({
   onGoToQuestionClick,
   onInputChange,
   onResetTopic,
+  inputPlaceholder = "Номер вопроса: 23",
 }: Readonly<TProps>) {
   return (
     <div
@@ -39,7 +41,7 @@ function Navigation({
             type="number"
             value={inputQuestionNumber}
             onChange={onInputChange}
-            placeholder="Номер вопроса: 23"
+            placeholder={inputPlaceholder}
           />
         </div>
       </form>

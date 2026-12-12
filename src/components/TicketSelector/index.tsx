@@ -1,5 +1,10 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { TICKETS } from "../../constants/tickets";
+import {
+  getCompletedTickets,
+  getSelectedTicket,
+  saveSelectedTicket,
+} from "../../utils/local-storage-helper";
 import "./styles.css";
 
 type TProps = {
@@ -9,24 +14,47 @@ type TProps = {
 };
 
 function TicketSelector({ isOpen, onToggle, onSelectTicket }: Readonly<TProps>) {
+  const [lastSelectedTicket, setLastSelectedTicket] = useState<number | null>(
+    getSelectedTicket(),
+  );
+  const [completedTickets, setCompletedTickets] = useState<number[]>(
+    () => getCompletedTickets(),
+  );
+
+  const completedTicketsSet = useMemo(
+    () => new Set(completedTickets),
+    [completedTickets],
+  );
+
   const ticketNumbers = useMemo(
     () => TICKETS.map((ticket) => ticket.number),
     [],
   );
+
+  const handleSelectTicket = useCallback((ticketNumber: number) => {
+    setLastSelectedTicket(ticketNumber);
+    saveSelectedTicket(ticketNumber);
+    onSelectTicket(ticketNumber);
+  }, [onSelectTicket]);
 
   const handleRandomExam = useCallback(() => {
     if (ticketNumbers.length === 0) {
       return;
     }
     const randomIndex = Math.floor(Math.random() * ticketNumbers.length);
-    onSelectTicket(ticketNumbers[randomIndex]);
-  }, [onSelectTicket, ticketNumbers]);
+    handleSelectTicket(ticketNumbers[randomIndex]);
+  }, [handleSelectTicket, ticketNumbers]);
+
+  const handleToggle = useCallback(() => {
+    setCompletedTickets(getCompletedTickets());
+    onToggle();
+  }, [onToggle]);
 
   return (
     <>
       <button
         type="button"
-        onClick={onToggle}
+        onClick={handleToggle}
         style={{
           backgroundColor: "rgb(4 82 158)",
           color: "white",
@@ -47,17 +75,27 @@ function TicketSelector({ isOpen, onToggle, onSelectTicket }: Readonly<TProps>) 
             </button>
           </div>
           <ul className="ticket-grid">
-            {ticketNumbers.map((number) => (
-              <li key={number} className="ticket-grid-item">
-                <button
-                  type="button"
-                  className="ticket-tile"
-                  onClick={() => onSelectTicket(number)}
-                >
-                  {number}
-                </button>
-              </li>
-            ))}
+            {ticketNumbers.map((number) => {
+              const isSelected = lastSelectedTicket === number;
+              const isCompleted = completedTicketsSet.has(number);
+
+              return (
+                <li key={number} className="ticket-grid-item">
+                  <button
+                    type="button"
+                    className={`ticket-tile${isSelected ? " ticket-tile--selected" : ""}`}
+                    onClick={() => handleSelectTicket(number)}
+                  >
+                    {isCompleted && (
+                      <span className="ticket-tile-checkmark" aria-hidden="true">
+                        ✅
+                      </span>
+                    )}
+                    <span>{number}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
